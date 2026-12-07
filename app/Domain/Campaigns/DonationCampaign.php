@@ -2,6 +2,8 @@
 
 namespace App\Domain\Campaigns;
 
+use App\Traits\FormatsCurrency;
+
 /**
  * Base domain object for donation campaigns.
  *
@@ -10,6 +12,8 @@ namespace App\Domain\Campaigns;
  */
 abstract class DonationCampaign
 {
+    use FormatsCurrency;
+
     /** @var string Protected campaign identity inherited by concrete campaigns. */
     protected string $title;
 
@@ -96,8 +100,13 @@ abstract class DonationCampaign
         return round($this->collectedAmount - $this->disbursedAmount, 2);
     }
 
-    /** Encapsulates calculation of campaign progress. */
-    public function getProgressPercentage(): float
+    /**
+     * Encapsulates the canonical campaign progress calculation.
+     *
+     * Demonstrates Final PBO: child classes cannot override this shared formula,
+     * preserving consistent progress semantics for every campaign type.
+     */
+    final public function getProgressPercentage(): float
     {
         return round(min(($this->collectedAmount / $this->targetAmount) * 100, 100), 2);
     }

@@ -3,6 +3,7 @@
 namespace App\Domain\Donations;
 
 use App\Domain\Campaigns\DonationCampaign;
+use App\Traits\FormatsCurrency;
 
 /**
  * Represents one donation transaction.
@@ -12,6 +13,8 @@ use App\Domain\Campaigns\DonationCampaign;
  */
 class DonationTransaction
 {
+    use FormatsCurrency;
+
     /** @var DonationCampaign Campaign receiving this transaction. */
     private DonationCampaign $campaign;
 

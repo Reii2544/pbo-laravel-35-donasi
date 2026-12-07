@@ -3,6 +3,7 @@
 namespace App\Domain\Disbursements;
 
 use App\Domain\Campaigns\DonationCampaign;
+use App\Traits\FormatsCurrency;
 
 /**
  * Represents an order to disburse campaign funds to a recipient.
@@ -12,6 +13,8 @@ use App\Domain\Campaigns\DonationCampaign;
  */
 class DisbursementOrder
 {
+    use FormatsCurrency;
+
     /** @var DonationCampaign Campaign funding the order. */
     private DonationCampaign $campaign;
 
