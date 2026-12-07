@@ -19,17 +19,15 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="hidden text-slate-600 transition hover:text-emerald-600 sm:inline">Dashboard</a>
                     @if (auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.dashboard') }}" class="hidden text-slate-600 transition hover:text-emerald-600 md:inline">Admin</a>
                         <a href="{{ route('users.index') }}" class="hidden text-slate-600 transition hover:text-emerald-600 lg:inline">Donatur</a>
                         <a href="{{ route('donations.index') }}" class="hidden text-slate-600 transition hover:text-emerald-600 lg:inline">Donasi</a>
                         <a href="{{ route('disbursements.index') }}" class="hidden text-slate-600 transition hover:text-emerald-600 xl:inline">Penyaluran</a>
                         <a href="{{ route('reports.index') }}" class="hidden text-slate-600 transition hover:text-emerald-600 xl:inline">Laporan</a>
                     @else
-                        <a href="{{ route('donatur.dashboard') }}" class="hidden text-slate-600 transition hover:text-emerald-600 sm:inline">Donatur</a>
                         <a href="{{ route('campaigns.index') }}" class="hidden text-slate-600 transition hover:text-emerald-600 sm:inline">Program</a>
                         <a href="{{ route('donations.index') }}" class="hidden text-slate-600 transition hover:text-emerald-600 md:inline">Riwayat donasi</a>
                     @endif
-                    <span class="hidden text-slate-500 sm:inline">{{ auth()->user()->name }}</span>
+                    <span class="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold capitalize text-emerald-700 sm:inline">{{ auth()->user()->role }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button class="flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 font-semibold text-rose-600 transition hover:bg-rose-100"><i data-lucide="log-out" class="size-4"></i><span class="hidden sm:inline">Keluar</span></button>
