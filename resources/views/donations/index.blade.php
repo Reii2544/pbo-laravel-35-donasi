@@ -10,6 +10,8 @@
         <a href="{{ route('donations.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white">Tambah donasi</a>
     </div>
 
+    <form method="GET" class="mt-8 grid gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:grid-cols-3"><input name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari kode atau nama donatur" class="rounded-lg border-slate-300 px-4 py-3 sm:col-span-3"><label class="grid gap-1 text-sm font-semibold">Dari tanggal<input name="date_from" type="date" value="{{ $filters['date_from'] ?? '' }}" class="rounded-lg border-slate-300 px-4 py-3 font-normal"></label><label class="grid gap-1 text-sm font-semibold">Sampai tanggal<input name="date_to" type="date" value="{{ $filters['date_to'] ?? '' }}" class="rounded-lg border-slate-300 px-4 py-3 font-normal"></label><button class="self-end rounded-lg bg-slate-900 px-4 py-3 font-semibold text-white">Terapkan filter</button></form>
+
     <div class="mt-8 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
         <table class="w-full text-left text-sm">
             <thead class="bg-slate-50">

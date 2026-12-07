@@ -18,6 +18,7 @@
                         <a href="{{ route('users.index') }}" class="text-slate-600 hover:text-indigo-700">Donatur</a>
                         <a href="{{ route('donations.index') }}" class="text-slate-600 hover:text-indigo-700">Donasi</a>
                         <a href="{{ route('disbursements.index') }}" class="text-slate-600 hover:text-indigo-700">Penyaluran</a>
+                        <a href="{{ route('reports.index') }}" class="text-slate-600 hover:text-indigo-700">Laporan</a>
                     @else
                         <a href="{{ route('donatur.dashboard') }}" class="text-slate-600 hover:text-indigo-700">Donatur</a>
                         <a href="{{ route('campaigns.index') }}" class="text-slate-600 hover:text-indigo-700">Program</a>
@@ -42,5 +43,6 @@
         @endif
         @yield('content')
     </main>
+    @stack('scripts')
 </body>
 </html>

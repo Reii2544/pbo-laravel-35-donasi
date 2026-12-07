@@ -11,14 +11,34 @@ use App\Models\Campaign;
 use App\Models\Disbursement;
 use App\Services\DisbursementService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /** Provides administrative disbursement CRUD through the domain service. */
 class DisbursementController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('disbursements.index', ['disbursements' => Disbursement::with('campaign')->latest()->paginate(10)]);
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+        ]);
+        $disbursements = Disbursement::with('campaign')->latest('id');
+
+        $disbursements->when($filters['search'] ?? null, function ($query, string $search): void {
+            $query->where(function ($query) use ($search): void {
+                $query->where('disbursement_code', 'like', "%{$search}%")
+                    ->orWhere('recipient_name', 'like', "%{$search}%");
+            });
+        });
+        $disbursements->when($filters['date_from'] ?? null, fn ($query, string $date) => $query->whereDate('disbursed_at', '>=', $date));
+        $disbursements->when($filters['date_to'] ?? null, fn ($query, string $date) => $query->whereDate('disbursed_at', '<=', $date));
+
+        return view('disbursements.index', [
+            'disbursements' => $disbursements->paginate(10)->withQueryString(),
+            'filters' => $filters,
+        ]);
     }
 
     public function create(): View

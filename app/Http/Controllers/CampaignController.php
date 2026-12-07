@@ -6,15 +6,46 @@ use App\Http\Requests\StoreCampaignRequest;
 use App\Http\Requests\UpdateCampaignRequest;
 use App\Models\Campaign;
 use App\Models\CampaignCategory;
+use App\Services\DonationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /** Provides campaign browsing for donors and CRUD for administrators. */
 class CampaignController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('campaigns.index', ['campaigns' => Campaign::with('campaignCategory')->latest()->paginate(10)]);
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', 'in:zakat,social'],
+            'campaign_category_id' => ['nullable', 'exists:campaign_categories,id'],
+            'status' => ['nullable', 'in:active,closed'],
+        ]);
+        $query = Campaign::with('campaignCategory')->latest('id');
+
+        $query->when($filters['search'] ?? null, fn ($query, string $search) => $query->where('title', 'like', "%{$search}%"));
+        $query->when($filters['type'] ?? null, fn ($query, string $type) => $query->where('type', $type));
+        $query->when($filters['campaign_category_id'] ?? null, fn ($query, int|string $categoryId) => $query->where('campaign_category_id', $categoryId));
+        $query->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status));
+
+        return view('campaigns.index', [
+            'campaigns' => $query->paginate(10)->withQueryString(),
+            'categories' => CampaignCategory::orderBy('name')->get(['id', 'name']),
+            'filters' => $filters,
+        ]);
+    }
+
+    /** Returns the domain-backed fee and net allocation preview. */
+    public function transparency(Request $request, DonationService $service): JsonResponse
+    {
+        $validated = $request->validate([
+            'type' => ['required', 'in:zakat,social'],
+            'amount' => ['required', 'numeric', 'gt:0'],
+        ]);
+
+        return response()->json($service->simulateAllocation($validated['type'], (float) $validated['amount']));
     }
 
     public function show(Campaign $campaign): View
