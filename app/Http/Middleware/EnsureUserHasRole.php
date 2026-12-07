@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/** Restricts routes to users whose persisted role matches the route requirement. */
+class EnsureUserHasRole
+{
+    /** Returns 403 when the authenticated user lacks the required role. */
+    public function handle(Request $request, Closure $next, string $role): Response
+    {
+        abort_unless($request->user()?->role === $role, 403);
+
+        return $next($request);
+    }
+}
