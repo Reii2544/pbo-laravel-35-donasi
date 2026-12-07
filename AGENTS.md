@@ -146,3 +146,25 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+=== project rules: pbo-laravel-35-donasi ===
+Project Context
+- Aplikasi: Sistem Pengelolaan Donasi (Tugas Besar PBO x Laravel, No. 35 - Rainal Hanafi).
+- Wajib menerapkan 14 konsep PBO menggunakan custom PHP class di luar bawaan Laravel.
+
+Approved Directory Structure (EXPLICITLY APPROVED)
+- Folder berikut resmi disetujui untuk dibuat di dalam `app/`:
+  - `app/Domain/Campaigns/` (`DonationCampaign` abstract, `ZakatCampaign`, `SocialCampaign`)
+  - `app/Domain/Donations/` (`DonationTransaction`)
+  - `app/Domain/Disbursements/` (`DisbursementOrder`)
+  - `app/Interfaces/` (`DisbursementInterface`)
+  - `app/Traits/` (`FormatsCurrency`)
+  - `app/Support/` (`ReceiptCodeGenerator`, `CampaignDomainFactory`)
+  - `app/Exceptions/` (`InsufficientCampaignFundsException`, `InvalidRecipientCategoryException`, `CampaignClosedException`)
+  - `app/Services/` (`DonationService`, `DisbursementService`)
+
+Architecture & Workflow Constraints
+- Gunakan Blade + Tailwind CSS (tanpa Livewire, Inertia, React, atau Vue) agar alur kode sederhana dan mudah dijelaskan saat Live Challenge.
+- Controller harus tipis; seluruh logika bisnis dan kalkulasi wajib berada di `app/Services/` dan `app/Domain/`.
+- Dokumentasikan konsep PBO yang diterapkan pada setiap class/method menggunakan PHPDoc block.
+- Kerjakan HANYA ruang lingkup tahap yang diminta pada prompt saat ini.
+- DILARANG melakukan `git commit` otomatis; biarkan user yang me-review dan commit per materi.
