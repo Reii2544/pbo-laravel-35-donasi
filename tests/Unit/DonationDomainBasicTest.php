@@ -39,4 +39,39 @@ class DonationDomainBasicTest extends TestCase
 
         $this->assertTrue($property->isPrivate());
     }
+
+    /**
+     * Verifies the campaign base is abstract and concrete campaigns implement its contracts differently.
+     *
+     * Demonstrates abstraction, inheritance, and polymorphism through observable behavior.
+     */
+    public function test_concrete_campaigns_provide_different_fees_and_recipient_categories(): void
+    {
+        $zakatCampaign = new ZakatCampaign('Zakat Pendidikan', 1000.0);
+        $socialCampaign = new SocialCampaign('Bantuan Banjir', 1000.0);
+        $campaignReflection = new \ReflectionClass(DonationCampaign::class);
+
+        $this->assertTrue($campaignReflection->isAbstract());
+        $this->assertSame(125.0, $zakatCampaign->calculateOperationalFee(1000.0));
+        $this->assertSame(875.0, $zakatCampaign->calculateNetDonation(1000.0));
+        $this->assertSame(50.0, $socialCampaign->calculateOperationalFee(1000.0));
+        $this->assertSame(950.0, $socialCampaign->calculateNetDonation(1000.0));
+        $this->assertSame([
+            'fakir',
+            'miskin',
+            'amil',
+            'mualaf',
+            'riqab',
+            'gharim',
+            'fisabilillah',
+            'ibnu_sabil',
+        ], $zakatCampaign->getAllowedRecipientCategories());
+        $this->assertSame([
+            'bencana_alam',
+            'kesehatan',
+            'pendidikan',
+            'panti_asuhan',
+            'infrastruktur_umum',
+        ], $socialCampaign->getAllowedRecipientCategories());
+    }
 }

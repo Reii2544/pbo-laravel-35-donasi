@@ -16,7 +16,7 @@ abstract class DonationCampaign
     /** @var float Protected fundraising target inherited by concrete campaigns. */
     protected float $targetAmount;
 
-    /** @var float Protected operational fee percentage inherited by concrete campaigns. */
+    /** @var float Protected operational fee rate as a decimal inherited by concrete campaigns. */
     protected float $operationalFeeRate;
 
     /** @var float Private collected funds, changed only through domain methods. */
@@ -45,13 +45,13 @@ abstract class DonationCampaign
             throw new \InvalidArgumentException('Campaign target amount must be greater than zero.');
         }
 
-        if ($operationalFeeRate < 0 || $operationalFeeRate > 100) {
-            throw new \InvalidArgumentException('Operational fee rate must be between zero and one hundred.');
+        if ($operationalFeeRate < 0 || $operationalFeeRate > 1) {
+            throw new \InvalidArgumentException('Operational fee rate must be between zero and one.');
         }
 
         $this->title = trim($title);
         $this->targetAmount = round($targetAmount, 2);
-        $this->operationalFeeRate = round($operationalFeeRate, 2);
+        $this->operationalFeeRate = $operationalFeeRate;
     }
 
     /** Demonstrates encapsulation through controlled title access. */
@@ -78,7 +78,7 @@ abstract class DonationCampaign
         return $this->disbursedAmount;
     }
 
-    /** Demonstrates controlled access to the operational fee property. */
+    /** Demonstrates controlled access to the inherited operational fee rate. */
     public function getOperationalFeeRate(): float
     {
         return $this->operationalFeeRate;
@@ -142,15 +142,37 @@ abstract class DonationCampaign
         $this->disbursedAmount = round($this->disbursedAmount + $amount, 2);
     }
 
-    /** Demonstrates reusable domain behavior shared by subclasses. */
-    public function calculateOperationalFee(float $amount): float
+    /**
+     * Calculates the campaign-specific operational deduction.
+     *
+     * Demonstrates abstraction: the base class defines the required contract,
+     * while each concrete campaign supplies its own implementation.
+     */
+    abstract public function calculateOperationalFee(float $amount): float;
+
+    /**
+     * Returns recipient categories allowed by this campaign type.
+     *
+     * Demonstrates abstraction and polymorphism through a subclass-specific contract.
+     */
+    abstract public function getAllowedRecipientCategories(): array;
+
+    /**
+     * Calculates the donation amount after the campaign-specific deduction.
+     *
+     * Demonstrates polymorphism because the invoked abstract method resolves to the
+     * concrete implementation of the current campaign object.
+     *
+     * @throws \InvalidArgumentException When the amount is not positive.
+     */
+    public function calculateNetDonation(float $amount): float
     {
         $this->ensurePositiveAmount($amount);
 
-        return round($amount * ($this->operationalFeeRate / 100), 2);
+        return round($amount - $this->calculateOperationalFee($amount), 2);
     }
 
-    /** Demonstrates abstraction and polymorphism through an abstract method. */
+    /** Demonstrates abstraction and polymorphism through the campaign classification contract. */
     abstract public function getCampaignType(): string;
 
     /** Keeps amount invariants inside the class boundary. */
