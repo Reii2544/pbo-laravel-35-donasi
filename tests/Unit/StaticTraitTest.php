@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Domain\Campaigns\DonationCampaign;
 use App\Domain\Campaigns\SocialCampaign;
 use App\Domain\Disbursements\DisbursementOrder;
 use App\Domain\Donations\DonationTransaction;
@@ -43,5 +44,19 @@ class StaticTraitTest extends TestCase
         $campaign->addDonation(1500.0);
 
         $this->assertSame(75.0, $campaign->getProgressPercentage());
+    }
+
+    /** Verifies the progress formula is final and cannot be replaced by child classes. */
+    public function test_progress_method_is_final(): void
+    {
+        $method = new \ReflectionMethod(DonationCampaign::class, 'getProgressPercentage');
+
+        $this->assertTrue($method->isFinal());
+    }
+
+    /** Verifies empty receipt prefixes fall back to a safe default. */
+    public function test_receipt_generator_uses_default_prefix_for_blank_input(): void
+    {
+        $this->assertMatchesRegularExpression('/^DON-'.date('Ymd').'-[A-F0-9]{4}$/', ReceiptCodeGenerator::generate('   '));
     }
 }

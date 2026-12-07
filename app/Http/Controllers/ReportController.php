@@ -37,6 +37,7 @@ class ReportController extends Controller
             'campaigns' => $campaigns,
             'categories' => CampaignCategory::count(),
             'filters' => $filters,
+            'hasDateFilter' => isset($filters['date_from']) || isset($filters['date_to']),
         ]);
     }
 }

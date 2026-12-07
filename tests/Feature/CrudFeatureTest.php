@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Campaign;
 use App\Models\CampaignCategory;
+use App\Models\Disbursement;
 use App\Models\Donation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,6 +61,27 @@ class CrudFeatureTest extends TestCase
         $this->assertDatabaseHas('donations', ['campaign_id' => $campaign->id, 'user_id' => $donor->id]);
         $this->assertDatabaseHas('disbursements', ['campaign_id' => $campaign->id, 'recipient_name' => 'School Foundation']);
         $this->assertSame(500000.0, (float) $campaign->fresh()->collected_amount);
+    }
+
+    /** Verifies admin update/delete actions keep campaign financial totals synchronized. */
+    public function test_admin_update_and_delete_reverse_financial_totals(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $campaign = Campaign::factory()->create(['collected_amount' => 500000, 'disbursed_amount' => 200000]);
+        $donation = Donation::factory()->create(['campaign_id' => $campaign->id, 'amount' => 100000, 'status' => 'confirmed']);
+        $disbursement = Disbursement::factory()->create(['campaign_id' => $campaign->id, 'amount' => 50000]);
+
+        $this->actingAs($admin)->put(route('donations.update', $donation), ['status' => 'pending'])
+            ->assertRedirectToRoute('donations.index');
+        $this->actingAs($admin)->delete(route('donations.destroy', $donation))
+            ->assertRedirectToRoute('donations.index');
+        $this->actingAs($admin)->delete(route('disbursements.destroy', $disbursement))
+            ->assertRedirectToRoute('disbursements.index');
+
+        $this->assertDatabaseMissing('donations', ['id' => $donation->id]);
+        $this->assertDatabaseMissing('disbursements', ['id' => $disbursement->id]);
+        $this->assertSame(400000.0, (float) $campaign->fresh()->collected_amount);
+        $this->assertSame(150000.0, (float) $campaign->fresh()->disbursed_amount);
     }
 
     /** Verifies donors can browse campaigns, create donations, and see only their own history. */

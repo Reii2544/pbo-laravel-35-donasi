@@ -70,16 +70,16 @@ class DonationController extends Controller
         return view('donations.edit', compact('donation'));
     }
 
-    public function update(UpdateDonationRequest $request, Donation $donation): RedirectResponse
+    public function update(UpdateDonationRequest $request, Donation $donation, DonationService $service): RedirectResponse
     {
-        $donation->update($request->validated());
+        $service->update($donation, $request->validated());
 
         return redirect()->route('donations.index')->with('status', 'Transaksi donasi berhasil diperbarui.');
     }
 
-    public function destroy(Donation $donation): RedirectResponse
+    public function destroy(Donation $donation, DonationService $service): RedirectResponse
     {
-        $donation->delete();
+        $service->delete($donation);
 
         return redirect()->route('donations.index')->with('status', 'Transaksi donasi berhasil dihapus.');
     }

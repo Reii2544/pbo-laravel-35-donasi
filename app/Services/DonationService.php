@@ -72,4 +72,36 @@ class DonationService
             ]);
         });
     }
+
+    /** Updates donation status and campaign totals atomically. */
+    public function update(Donation $donation, array $data): Donation
+    {
+        return DB::transaction(function () use ($donation, $data): Donation {
+            $campaign = $donation->campaign;
+            $wasConfirmed = $donation->status === 'confirmed';
+            $willBeConfirmed = $data['status'] === 'confirmed';
+
+            if ($wasConfirmed !== $willBeConfirmed) {
+                $willBeConfirmed
+                    ? $campaign->increment('collected_amount', $donation->amount)
+                    : $campaign->decrement('collected_amount', $donation->amount);
+            }
+
+            $donation->update($data);
+
+            return $donation->refresh();
+        });
+    }
+
+    /** Deletes a donation and reverses its confirmed campaign total atomically. */
+    public function delete(Donation $donation): void
+    {
+        DB::transaction(function () use ($donation): void {
+            if ($donation->status === 'confirmed') {
+                $donation->campaign->decrement('collected_amount', $donation->amount);
+            }
+
+            $donation->delete();
+        });
+    }
 }

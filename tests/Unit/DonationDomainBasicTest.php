@@ -7,6 +7,7 @@ use App\Domain\Campaigns\SocialCampaign;
 use App\Domain\Campaigns\ZakatCampaign;
 use App\Domain\Disbursements\DisbursementOrder;
 use App\Domain\Donations\DonationTransaction;
+use App\Exceptions\CampaignClosedException;
 use PHPUnit\Framework\TestCase;
 
 class DonationDomainBasicTest extends TestCase
@@ -73,5 +74,35 @@ class DonationDomainBasicTest extends TestCase
             'panti_asuhan',
             'infrastruktur_umum',
         ], $socialCampaign->getAllowedRecipientCategories());
+    }
+
+    /** Verifies constructors protect domain invariants and transaction cancellation is controlled. */
+    public function test_domain_constructors_and_transaction_lifecycle_reject_invalid_state(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new SocialCampaign('', 1000.0);
+    }
+
+    /** Verifies a pending donation can be cancelled but cannot be completed afterward. */
+    public function test_pending_transaction_can_be_cancelled_once(): void
+    {
+        $campaign = new SocialCampaign('Bantuan Sosial', 1000.0);
+        $transaction = new DonationTransaction($campaign, 'Donatur', 100.0);
+
+        $transaction->cancel();
+
+        $this->assertSame('cancelled', $transaction->getStatus());
+        $this->expectException(\LogicException::class);
+        $transaction->complete();
+    }
+
+    /** Verifies a closed campaign rejects further donations through the custom exception. */
+    public function test_closed_campaign_rejects_donation_with_domain_exception(): void
+    {
+        $campaign = new SocialCampaign('Bantuan Sosial', 1000.0);
+        $campaign->close();
+
+        $this->expectException(CampaignClosedException::class);
+        $campaign->addDonation(100.0);
     }
 }
