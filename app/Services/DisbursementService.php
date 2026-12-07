@@ -4,45 +4,42 @@ namespace App\Services;
 
 use App\Domain\Campaigns\DonationCampaign;
 use App\Domain\Disbursements\DisbursementOrder;
+use App\Exceptions\CampaignClosedException;
 use App\Exceptions\InsufficientCampaignFundsException;
 use App\Exceptions\InvalidRecipientCategoryException;
 use App\Interfaces\DisbursementInterface;
+use App\Models\Campaign;
+use App\Models\Disbursement;
+use App\Support\CampaignDomainFactory;
+use App\Support\ReceiptCodeGenerator;
+use Illuminate\Support\Facades\DB;
 
-/**
- * Domain handler for campaign fund disbursements.
- *
- * Demonstrates Interface PBO by implementing the approved disbursement contract
- * and keeping validation/execution logic outside controllers.
- */
+/** Coordinates disbursement validation, domain execution, and atomic persistence. */
 class DisbursementService implements DisbursementInterface
 {
-    /**
-     * Validates order state, recipient category, and available campaign balance.
-     *
-     * Demonstrates programming against the interface contract.
-     */
+    /** Validates pending status, recipient category, and domain balance. */
     public function validateDisbursement(DonationCampaign $campaign, DisbursementOrder $order): bool
     {
         return $order->getStatus() === 'pending'
-            && $this->hasAllowedRecipientCategory($campaign, $order)
-            && $this->hasSufficientFunds($campaign, $order);
+            && in_array($order->getRecipientCategory(), $campaign->getAllowedRecipientCategories(), true)
+            && $order->getAmount() <= $campaign->getRemainingBalance();
     }
 
-    /**
-     * Executes a valid order and returns a result summary.
-     *
-     * Demonstrates the interface's concrete behavior and controlled domain mutation.
-     *
-     * @return array{status: string, recipient: string, amount: float}
-     *
-     * @throws InvalidRecipientCategoryException When the recipient category is invalid.
-     * @throws InsufficientCampaignFundsException When the campaign balance is insufficient.
-     */
+    /** Executes a validated domain order. */
     public function executeDisbursement(DonationCampaign $campaign, DisbursementOrder $order): array
     {
-        $this->ensurePendingOrder($order);
-        $this->ensureAllowedRecipientCategory($campaign, $order);
-        $this->ensureSufficientFunds($campaign, $order);
+        if ($campaign->getStatus() !== 'open') {
+            throw new CampaignClosedException($campaign->getTitle());
+        }
+
+        $allowedCategories = $campaign->getAllowedRecipientCategories();
+        if (! in_array($order->getRecipientCategory(), $allowedCategories, true)) {
+            throw new InvalidRecipientCategoryException($order->getRecipientCategory(), $allowedCategories);
+        }
+
+        if ($order->getAmount() > $campaign->getRemainingBalance()) {
+            throw new InsufficientCampaignFundsException($order->getAmount(), $campaign->getRemainingBalance());
+        }
 
         $order->execute();
 
@@ -53,51 +50,51 @@ class DisbursementService implements DisbursementInterface
         ];
     }
 
-    /** Checks whether the order category is permitted by the campaign. */
-    private function hasAllowedRecipientCategory(DonationCampaign $campaign, DisbursementOrder $order): bool
+    /** Creates a disbursement and synchronizes campaign balance atomically. */
+    public function create(Campaign $campaign, array $data): Disbursement
     {
-        return in_array($order->getRecipientCategory(), $campaign->getAllowedRecipientCategories(), true);
+        $domainCampaign = CampaignDomainFactory::fromModel($campaign);
+        $order = new DisbursementOrder($domainCampaign, $data['recipient_name'], (float) $data['amount'], $data['recipient_category']);
+        $result = $this->executeDisbursement($domainCampaign, $order);
+
+        return DB::transaction(function () use ($campaign, $data, $result): Disbursement {
+            $campaign->increment('disbursed_amount', $result['amount']);
+
+            return Disbursement::create([
+                'campaign_id' => $campaign->id,
+                'disbursement_code' => ReceiptCodeGenerator::generate('DSP'),
+                'recipient_name' => $data['recipient_name'],
+                'recipient_category' => $data['recipient_category'],
+                'amount' => $result['amount'],
+                'disbursed_at' => $data['disbursed_at'],
+                'notes' => $data['notes'] ?? null,
+            ]);
+        });
     }
 
-    /** Checks whether the order fits the campaign's remaining balance. */
-    private function hasSufficientFunds(DonationCampaign $campaign, DisbursementOrder $order): bool
+    /** Updates a disbursement while restoring and reapplying campaign totals atomically. */
+    public function update(Disbursement $disbursement, array $data): Disbursement
     {
-        return $order->getAmount() <= $campaign->getRemainingBalance();
+        return DB::transaction(function () use ($disbursement, $data): Disbursement {
+            $campaign = $disbursement->campaign;
+            $campaign->decrement('disbursed_amount', $disbursement->amount);
+            $campaign->refresh();
+            $domainCampaign = CampaignDomainFactory::fromModel($campaign);
+            $order = new DisbursementOrder($domainCampaign, $data['recipient_name'], (float) $data['amount'], $data['recipient_category']);
+            $this->executeDisbursement($domainCampaign, $order);
+            $campaign->increment('disbursed_amount', $data['amount']);
+            $disbursement->update($data);
+
+            return $disbursement->refresh();
+        });
     }
 
-    /** Ensures the order is still executable. */
-    private function ensurePendingOrder(DisbursementOrder $order): void
+    /** Deletes a disbursement and restores its amount to campaign balance atomically. */
+    public function delete(Disbursement $disbursement): void
     {
-        if ($order->getStatus() !== 'pending') {
-            throw new \LogicException('Only pending disbursement orders can be executed.');
-        }
-    }
-
-    /**
-     * Throws a typed exception when recipient classification is not allowed.
-     *
-     * @throws InvalidRecipientCategoryException When the category is not allowed.
-     */
-    private function ensureAllowedRecipientCategory(DonationCampaign $campaign, DisbursementOrder $order): void
-    {
-        $allowedCategories = $campaign->getAllowedRecipientCategories();
-
-        if (! in_array($order->getRecipientCategory(), $allowedCategories, true)) {
-            throw new InvalidRecipientCategoryException($order->getRecipientCategory(), $allowedCategories);
-        }
-    }
-
-    /**
-     * Throws a typed exception when campaign funds are insufficient.
-     *
-     * @throws InsufficientCampaignFundsException When balance is below the requested amount.
-     */
-    private function ensureSufficientFunds(DonationCampaign $campaign, DisbursementOrder $order): void
-    {
-        $availableAmount = $campaign->getRemainingBalance();
-
-        if ($order->getAmount() > $availableAmount) {
-            throw new InsufficientCampaignFundsException($order->getAmount(), $availableAmount);
-        }
+        DB::transaction(function () use ($disbursement): void {
+            $disbursement->campaign->decrement('disbursed_amount', $disbursement->amount);
+            $disbursement->delete();
+        });
     }
 }

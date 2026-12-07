@@ -19,10 +19,24 @@ class CampaignDomainFactory
      */
     public static function fromModel(Campaign $campaign): DonationCampaign
     {
-        return match ($campaign->type) {
+        $domainCampaign = match ($campaign->type) {
             'zakat' => new ZakatCampaign($campaign->title, (float) $campaign->target_amount),
             'social' => new SocialCampaign($campaign->title, (float) $campaign->target_amount),
             default => throw new \InvalidArgumentException("Unsupported campaign type: {$campaign->type}"),
         };
+
+        if ((float) $campaign->collected_amount > 0) {
+            $domainCampaign->addDonation((float) $campaign->collected_amount);
+        }
+
+        if ((float) $campaign->disbursed_amount > 0) {
+            $domainCampaign->disburse((float) $campaign->disbursed_amount);
+        }
+
+        if ($campaign->status === 'closed') {
+            $domainCampaign->close();
+        }
+
+        return $domainCampaign;
     }
 }

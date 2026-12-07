@@ -15,8 +15,13 @@
                     <a href="{{ route('dashboard') }}" class="text-slate-600 hover:text-indigo-700">Dashboard</a>
                     @if (auth()->user()->role === 'admin')
                         <a href="{{ route('admin.dashboard') }}" class="text-slate-600 hover:text-indigo-700">Admin</a>
+                        <a href="{{ route('users.index') }}" class="text-slate-600 hover:text-indigo-700">Donatur</a>
+                        <a href="{{ route('donations.index') }}" class="text-slate-600 hover:text-indigo-700">Donasi</a>
+                        <a href="{{ route('disbursements.index') }}" class="text-slate-600 hover:text-indigo-700">Penyaluran</a>
                     @else
                         <a href="{{ route('donatur.dashboard') }}" class="text-slate-600 hover:text-indigo-700">Donatur</a>
+                        <a href="{{ route('campaigns.index') }}" class="text-slate-600 hover:text-indigo-700">Program</a>
+                        <a href="{{ route('donations.index') }}" class="text-slate-600 hover:text-indigo-700">Riwayat donasi</a>
                     @endif
                     <span class="hidden text-slate-500 sm:inline">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">

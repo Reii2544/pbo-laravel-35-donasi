@@ -1,0 +1,2 @@
+@extends('layouts.app', ['title' => 'Edit Program'])
+@section('content')@include('partials.errors')<div class="mx-auto max-w-2xl rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200"><h1 class="text-2xl font-bold">Edit program donasi</h1><form method="POST" action="{{ route('campaigns.update', $campaign) }}" class="mt-6 grid gap-4">@csrf @method('PUT') @include('campaigns.form')<button class="rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white">Simpan</button></form></div>@endsection

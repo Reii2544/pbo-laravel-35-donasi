@@ -1,0 +1,7 @@
+@extends('layouts.app', ['title' => 'Penyaluran Dana'])
+
+@section('content')
+    @include('partials.errors')
+    <div class="flex items-center justify-between"><div><p class="text-sm font-semibold text-indigo-600">DANA</p><h1 class="text-3xl font-bold">Penyaluran dana</h1></div><a href="{{ route('disbursements.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white">Tambah penyaluran</a></div>
+    <div class="mt-8 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200"><table class="w-full text-left text-sm"><thead class="bg-slate-50"><tr><th class="p-4">Kode</th><th class="p-4">Program</th><th class="p-4">Penerima</th><th class="p-4">Kategori</th><th class="p-4">Nominal</th><th class="p-4">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">@forelse($disbursements as $disbursement)<tr><td class="p-4 font-mono text-xs">{{ $disbursement->disbursement_code }}</td><td class="p-4">{{ $disbursement->campaign->title }}</td><td class="p-4">{{ $disbursement->recipient_name }}</td><td class="p-4">{{ $disbursement->recipient_category }}</td><td class="p-4 font-semibold">Rp {{ number_format($disbursement->amount, 0, ',', '.') }}</td><td class="p-4">@include('partials.admin-actions', ['editUrl' => route('disbursements.edit', $disbursement), 'deleteUrl' => route('disbursements.destroy', $disbursement)])</td></tr>@empty<tr><td colspan="6" class="p-8 text-center text-slate-500">Belum ada penyaluran.</td></tr>@endforelse</tbody></table></div><div class="mt-6">{{ $disbursements->links() }}</div>
+@endsection

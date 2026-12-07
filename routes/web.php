@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\DisbursementController;
+use App\Http\Controllers\DonationController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -22,4 +26,17 @@ Route::middleware('auth')->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::view('/donatur', 'dashboard')->middleware('role:donatur')->name('donatur.dashboard');
     Route::view('/admin', 'dashboard')->middleware('role:admin')->name('admin.dashboard');
+
+    Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+    Route::middleware('role:admin')->group(function (): void {
+        Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('campaigns', CampaignController::class)->except(['index', 'show']);
+        Route::resource('donations', DonationController::class)->only(['edit', 'update', 'destroy']);
+        Route::resource('disbursements', DisbursementController::class)->except(['show']);
+    });
+
+    Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+    Route::get('/donations', [DonationController::class, 'index'])->name('donations.index');
+    Route::get('/donations/create', [DonationController::class, 'create'])->name('donations.create');
+    Route::post('/donations', [DonationController::class, 'store'])->name('donations.store');
 });
