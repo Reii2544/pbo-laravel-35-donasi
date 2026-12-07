@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Domain\Campaigns\SocialCampaign;
 use App\Domain\Disbursements\DisbursementOrder;
+use App\Exceptions\InvalidRecipientCategoryException;
 use App\Interfaces\DisbursementInterface;
 use App\Services\DisbursementService;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +45,7 @@ class DisbursementInterfaceTest extends TestCase
         $service = new DisbursementService;
 
         $this->assertFalse($service->validateDisbursement($campaign, $order));
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidRecipientCategoryException::class);
 
         $service->executeDisbursement($campaign, $order);
     }

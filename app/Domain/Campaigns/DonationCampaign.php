@@ -2,6 +2,8 @@
 
 namespace App\Domain\Campaigns;
 
+use App\Exceptions\CampaignClosedException;
+use App\Exceptions\InsufficientCampaignFundsException;
 use App\Traits\FormatsCurrency;
 
 /**
@@ -115,14 +117,14 @@ abstract class DonationCampaign
      * Adds a validated donation through a controlled mutator.
      *
      * @throws \InvalidArgumentException When the amount is not positive.
-     * @throws \LogicException When the campaign is closed.
+     * @throws CampaignClosedException When the campaign is closed.
      */
     public function addDonation(float $amount): void
     {
         $this->ensurePositiveAmount($amount);
 
         if ($this->status !== 'open') {
-            throw new \LogicException('Closed campaigns cannot receive donations.');
+            throw new CampaignClosedException($this->title);
         }
 
         $this->collectedAmount = round($this->collectedAmount + $amount, 2);
@@ -138,14 +140,14 @@ abstract class DonationCampaign
      * Records a disbursement while protecting the available balance.
      *
      * @throws \InvalidArgumentException When the amount is not positive.
-     * @throws \LogicException When the amount exceeds the remaining balance.
+     * @throws InsufficientCampaignFundsException When the amount exceeds the remaining balance.
      */
     public function disburse(float $amount): void
     {
         $this->ensurePositiveAmount($amount);
 
         if ($amount > $this->getRemainingBalance()) {
-            throw new \LogicException('Disbursement exceeds the campaign balance.');
+            throw new InsufficientCampaignFundsException($amount, $this->getRemainingBalance());
         }
 
         $this->disbursedAmount = round($this->disbursedAmount + $amount, 2);

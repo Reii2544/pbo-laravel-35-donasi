@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Domain\Campaigns\DonationCampaign;
 use App\Domain\Disbursements\DisbursementOrder;
+use App\Exceptions\InsufficientCampaignFundsException;
+use App\Exceptions\InvalidRecipientCategoryException;
 use App\Interfaces\DisbursementInterface;
 
 /**
@@ -22,8 +24,8 @@ class DisbursementService implements DisbursementInterface
     public function validateDisbursement(DonationCampaign $campaign, DisbursementOrder $order): bool
     {
         return $order->getStatus() === 'pending'
-            && in_array($order->getRecipientCategory(), $campaign->getAllowedRecipientCategories(), true)
-            && $order->getAmount() <= $campaign->getRemainingBalance();
+            && $this->hasAllowedRecipientCategory($campaign, $order)
+            && $this->hasSufficientFunds($campaign, $order);
     }
 
     /**
@@ -33,13 +35,14 @@ class DisbursementService implements DisbursementInterface
      *
      * @return array{status: string, recipient: string, amount: float}
      *
-     * @throws \InvalidArgumentException When the order violates campaign rules.
+     * @throws InvalidRecipientCategoryException When the recipient category is invalid.
+     * @throws InsufficientCampaignFundsException When the campaign balance is insufficient.
      */
     public function executeDisbursement(DonationCampaign $campaign, DisbursementOrder $order): array
     {
-        if (! $this->validateDisbursement($campaign, $order)) {
-            throw new \InvalidArgumentException('Disbursement order is invalid for this campaign.');
-        }
+        $this->ensurePendingOrder($order);
+        $this->ensureAllowedRecipientCategory($campaign, $order);
+        $this->ensureSufficientFunds($campaign, $order);
 
         $order->execute();
 
@@ -48,5 +51,53 @@ class DisbursementService implements DisbursementInterface
             'recipient' => $order->getRecipientName(),
             'amount' => $order->getAmount(),
         ];
+    }
+
+    /** Checks whether the order category is permitted by the campaign. */
+    private function hasAllowedRecipientCategory(DonationCampaign $campaign, DisbursementOrder $order): bool
+    {
+        return in_array($order->getRecipientCategory(), $campaign->getAllowedRecipientCategories(), true);
+    }
+
+    /** Checks whether the order fits the campaign's remaining balance. */
+    private function hasSufficientFunds(DonationCampaign $campaign, DisbursementOrder $order): bool
+    {
+        return $order->getAmount() <= $campaign->getRemainingBalance();
+    }
+
+    /** Ensures the order is still executable. */
+    private function ensurePendingOrder(DisbursementOrder $order): void
+    {
+        if ($order->getStatus() !== 'pending') {
+            throw new \LogicException('Only pending disbursement orders can be executed.');
+        }
+    }
+
+    /**
+     * Throws a typed exception when recipient classification is not allowed.
+     *
+     * @throws InvalidRecipientCategoryException When the category is not allowed.
+     */
+    private function ensureAllowedRecipientCategory(DonationCampaign $campaign, DisbursementOrder $order): void
+    {
+        $allowedCategories = $campaign->getAllowedRecipientCategories();
+
+        if (! in_array($order->getRecipientCategory(), $allowedCategories, true)) {
+            throw new InvalidRecipientCategoryException($order->getRecipientCategory(), $allowedCategories);
+        }
+    }
+
+    /**
+     * Throws a typed exception when campaign funds are insufficient.
+     *
+     * @throws InsufficientCampaignFundsException When balance is below the requested amount.
+     */
+    private function ensureSufficientFunds(DonationCampaign $campaign, DisbursementOrder $order): void
+    {
+        $availableAmount = $campaign->getRemainingBalance();
+
+        if ($order->getAmount() > $availableAmount) {
+            throw new InsufficientCampaignFundsException($order->getAmount(), $availableAmount);
+        }
     }
 }
