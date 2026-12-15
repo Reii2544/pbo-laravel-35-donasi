@@ -14,6 +14,6 @@ class StoreCampaignRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['campaign_category_id' => ['required', 'exists:campaign_categories,id'], 'title' => ['required', 'string', 'max:255'], 'slug' => ['required', 'string', 'max:255', 'unique:campaigns,slug'], 'type' => ['required', 'in:zakat,social'], 'description' => ['required', 'string'], 'target_amount' => ['required', 'numeric', 'gt:0'], 'status' => ['required', 'in:active,closed'], 'deadline' => ['nullable', 'date']];
+        return ['campaign_category_id' => ['required', 'exists:campaign_categories,id'], 'title' => ['required', 'string', 'max:255'], 'slug' => ['required', 'string', 'max:255', 'unique:campaigns,slug'], 'type' => ['required', 'in:zakat,social'], 'description' => ['required', 'string'], 'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'status' => ['required', 'in:active,closed'], 'target_amount' => ['required', 'numeric', 'gt:0'], 'deadline' => ['nullable', 'date']];
     }
 }

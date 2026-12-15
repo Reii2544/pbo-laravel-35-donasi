@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Represents a persisted donation program and its financial summary. */
 #[Fillable([
-    'campaign_category_id', 'title', 'slug', 'type', 'description',
+    'campaign_category_id', 'title', 'slug', 'type', 'description', 'image_path',
     'target_amount', 'collected_amount', 'disbursed_amount', 'status', 'deadline',
 ])]
 class Campaign extends Model
@@ -35,6 +35,12 @@ class Campaign extends Model
     public function disbursements(): HasMany
     {
         return $this->hasMany(Disbursement::class);
+    }
+
+    /** Encapsulates campaign fundraising progress in the domain model. */
+    public function getProgressPercentageAttribute(): float
+    {
+        return min((float) $this->collected_amount / max((float) $this->target_amount, 1) * 100, 100);
     }
 
     /** Casts financial values and deadlines to application-friendly types. */

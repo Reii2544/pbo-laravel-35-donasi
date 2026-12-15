@@ -10,6 +10,7 @@ use App\Services\DonationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /** Provides campaign browsing for donors and CRUD for administrators. */
@@ -62,7 +63,9 @@ class CampaignController extends Controller
 
     public function store(StoreCampaignRequest $request): RedirectResponse
     {
-        Campaign::create($request->validated());
+        $data = $request->safe()->except(['image']);
+        $data['image_path'] = $request->file('image')?->store('campaigns', 'public');
+        Campaign::create($data);
 
         return redirect()->route('campaigns.index')->with('status', 'Program donasi berhasil dibuat.');
     }
@@ -77,13 +80,30 @@ class CampaignController extends Controller
 
     public function update(UpdateCampaignRequest $request, Campaign $campaign): RedirectResponse
     {
-        $campaign->update($request->validated());
+        $data = $request->safe()->except(['image', 'remove_image']);
+        $oldImage = $campaign->image_path;
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')->store('campaigns', 'public');
+        } elseif ($request->boolean('remove_image')) {
+            $data['image_path'] = null;
+        }
+
+        $campaign->update($data);
+
+        if ($oldImage && $oldImage !== $campaign->image_path) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         return redirect()->route('campaigns.show', $campaign)->with('status', 'Program donasi berhasil diperbarui.');
     }
 
     public function destroy(Campaign $campaign): RedirectResponse
     {
+        if ($campaign->image_path) {
+            Storage::disk('public')->delete($campaign->image_path);
+        }
+
         $campaign->delete();
 
         return redirect()->route('campaigns.index')->with('status', 'Program donasi berhasil dihapus.');
