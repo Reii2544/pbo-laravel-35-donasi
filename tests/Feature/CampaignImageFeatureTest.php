@@ -96,6 +96,11 @@ class CampaignImageFeatureTest extends TestCase
             ->assertSee(route('logout'))
             ->assertDontSee('Laporan');
 
+        $campaign = Campaign::factory()->create();
+        $this->actingAs($donor)->get(route('campaigns.index'))
+            ->assertOk()
+            ->assertDontSee(route('campaigns.edit', $campaign));
+
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
@@ -103,6 +108,9 @@ class CampaignImageFeatureTest extends TestCase
             ->assertSee('Pengguna')
             ->assertSee('Laporan')
             ->assertSee('mobile-menu-toggle');
+        $this->actingAs($admin)->get(route('campaigns.index'))
+            ->assertOk()
+            ->assertSee(route('campaigns.edit', $campaign));
     }
 
     private function fakePng(string $name): UploadedFile

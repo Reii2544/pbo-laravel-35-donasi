@@ -48,7 +48,12 @@
                         <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: {{ $progress }}%"></div></div>
                         <div class="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1"><strong class="text-sm font-extrabold tabular-nums text-slate-900">Rp {{ number_format($campaign->collected_amount, 0, ',', '.') }}</strong><span class="text-xs tabular-nums text-slate-500">dari Rp {{ number_format($campaign->target_amount, 0, ',', '.') }}</span></div>
                     </div>
-                    <a href="{{ route('campaigns.show', $campaign) }}" class="mt-5 inline-flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-extrabold text-emerald-700 transition hover:text-emerald-900">Lihat detail <i data-lucide="arrow-up-right" class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i></a>
+                    <div class="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                        <a href="{{ route('campaigns.show', $campaign) }}" class="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700 transition hover:text-emerald-900">Lihat detail <i data-lucide="arrow-up-right" class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i></a>
+                        @if(auth()->user()->role === 'admin')
+                            <a href="{{ route('campaigns.edit', $campaign) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-800"><i data-lucide="pencil" class="size-3.5"></i>Edit program</a>
+                        @endif
+                    </div>
                 </div>
             </article>
         @empty
