@@ -1,6 +1,9 @@
 *.log
+/storage/logs/*.log
 .DS_Store
 .env
+.env.*
+!.env.example
 .env.backup
 .env.production
 .phpactor.json
@@ -14,6 +17,9 @@
 /.zed
 /auth.json
 /node_modules
+/database/*.sqlite
+/database/*.sqlite-wal
+/database/*.sqlite-shm
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
@@ -21,6 +27,12 @@
 /storage/*.key
 /storage/pail
 /vendor
+/.cursor/mcp.json
+/mcp_config.json
+/.mcp.local.json
+/.opencode.local.json
+/.cursor/mcp.local.json
+/.phpunit.result.cache
 _ide_helper.php
 Homestead.json
 Homestead.yaml

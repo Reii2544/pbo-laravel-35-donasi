@@ -16,19 +16,10 @@ class DonationDomainSeeder extends Seeder
     /** Creates users, campaigns, transactions, and balanced disbursements. */
     public function run(): void
     {
-        $admin = User::create([
-            'name' => 'Admin Donasi',
-            'email' => 'admin@donasi.test',
-            'password' => 'password',
-            'role' => 'admin',
-            'phone' => '081200000001',
-            'address' => 'Jakarta',
-        ]);
-
         $donatur = User::create([
             'name' => 'Rainal Hanafi',
             'email' => 'donatur@donasi.test',
-            'password' => 'password',
+            'password' => bin2hex(random_bytes(32)),
             'role' => 'donatur',
             'phone' => '081200000002',
             'address' => 'Bandung',
@@ -37,7 +28,7 @@ class DonationDomainSeeder extends Seeder
         $budi = User::create([
             'name' => 'Budi Santoso',
             'email' => 'budi@donasi.test',
-            'password' => 'password',
+            'password' => bin2hex(random_bytes(32)),
             'role' => 'donatur',
             'phone' => '081200000003',
             'address' => 'Surabaya',
@@ -155,7 +146,6 @@ class DonationDomainSeeder extends Seeder
         $this->createDisbursement($education, 'Sekolah Harapan', 'pendidikan', 6000000);
         $this->createDisbursement($disaster, 'Posko Banjir Kota', 'bencana_alam', 3500000);
 
-        $admin->update(['address' => 'Jakarta Pusat']);
     }
 
     /** Creates a confirmed donation with the campaign's social operational fee. */

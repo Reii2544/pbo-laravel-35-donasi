@@ -111,6 +111,9 @@ class CampaignImageFeatureTest extends TestCase
         $this->actingAs($admin)->get(route('campaigns.index'))
             ->assertOk()
             ->assertSee(route('campaigns.edit', $campaign));
+        $this->actingAs($admin)->get(route('campaigns.show', $campaign))
+            ->assertOk()
+            ->assertSee(route('campaigns.edit', $campaign));
     }
 
     private function fakePng(string $name): UploadedFile

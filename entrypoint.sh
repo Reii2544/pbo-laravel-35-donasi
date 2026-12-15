@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+cd /var/www/html
+
+php artisan config:clear
+
+DB_FILE="${DB_DATABASE:-/var/www/html/database/database.sqlite}"
+case "$DB_FILE" in
+    /*) ;;
+    *) DB_FILE="/var/www/html/$DB_FILE" ;;
+esac
+mkdir -p "$(dirname "$DB_FILE")"
+if [ ! -f "$DB_FILE" ]; then
+    touch "$DB_FILE"
+fi
+
+chown -R www-data:www-data /var/www/html/database /var/www/html/storage /var/www/html/bootstrap/cache
+chmod -R 775 /var/www/html/database /var/www/html/storage /var/www/html/bootstrap/cache
+
+php artisan migrate --force
+php artisan db:seed --class=ConfiguredAccountsSeeder --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+chown -R www-data:www-data /var/www/html/database /var/www/html/storage /var/www/html/bootstrap/cache
+port="${PORT:-8080}"
+case "$port" in
+    ''|*[!0-9]*) echo 'PORT must be a numeric TCP port.' >&2; exit 1 ;;
+esac
+printf 'Listen %s\n' "$port" > /etc/apache2/ports.conf
+sed -i "s/\*:8080/*:${port}/" /etc/apache2/sites-available/000-default.conf
+exec "$@"

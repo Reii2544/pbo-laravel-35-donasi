@@ -4,12 +4,7 @@
         "servers": {
             "laravel-boost": {
                 "type": "local",
-                "command": [
-                    "C:/Users/Rainal Hanafi/.config/herd-lite/bin/php.exe",
-                    "artisan",
-                    "boost:mcp"
-                ],
-                "cwd": "C:/RayFolders/Semester 3/TUGAS PRAKTIKUM PBO X LARAVEL"
+                "command": ["php", "artisan", "boost:mcp"]
             }
         }
     }
