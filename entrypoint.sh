@@ -33,4 +33,8 @@ case "$port" in
 esac
 printf 'Listen %s\n' "$port" > /etc/apache2/ports.conf
 sed -i "s/\*:8080/*:${port}/" /etc/apache2/sites-available/000-default.conf
+find /etc/apache2/mods-enabled -maxdepth 1 -type l -name 'mpm_*.load' -delete
+find /etc/apache2/mods-enabled -maxdepth 1 -type l -name 'mpm_*.conf' -delete
+a2enmod mpm_prefork rewrite headers
+apache2ctl -t
 exec "$@"
