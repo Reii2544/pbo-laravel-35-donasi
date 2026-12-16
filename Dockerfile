@@ -5,9 +5,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" bcmath gd intl mbstring pdo_sqlite xml zip \
     && rm -rf /var/lib/apt/lists/*
-# This image runs PHP as an Apache module, which requires prefork.
-RUN a2dismod mpm_event mpm_worker 2>/dev/null || true \
-    && a2enmod mpm_prefork rewrite headers
+# mod_php requires prefork; remove every enabled MPM before selecting it explicitly.
+RUN find /etc/apache2/mods-enabled -maxdepth 1 -type l -name 'mpm_*.load' -delete \
+    && find /etc/apache2/mods-enabled -maxdepth 1 -type l -name 'mpm_*.conf' -delete \
+    && a2enmod mpm_prefork rewrite headers \
+    && test "$(apache2ctl -M 2>/dev/null | grep -c 'mpm_.*_module')" -eq 1 \
+    && apache2ctl -t
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
