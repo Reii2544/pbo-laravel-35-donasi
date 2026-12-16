@@ -15,6 +15,9 @@ if [ ! -f "$DB_FILE" ]; then
     touch "$DB_FILE"
 fi
 
+chown www-data:www-data "$(dirname "$DB_FILE")" "$DB_FILE"
+chmod 775 "$(dirname "$DB_FILE")"
+chmod 664 "$DB_FILE"
 chown -R www-data:www-data /var/www/html/database /var/www/html/storage /var/www/html/bootstrap/cache
 chmod -R 775 /var/www/html/database /var/www/html/storage /var/www/html/bootstrap/cache
 
@@ -24,7 +27,6 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-chown -R www-data:www-data /var/www/html/database /var/www/html/storage /var/www/html/bootstrap/cache
 port="${PORT:-8080}"
 case "$port" in
     ''|*[!0-9]*) echo 'PORT must be a numeric TCP port.' >&2; exit 1 ;;

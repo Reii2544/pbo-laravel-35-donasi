@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
-/** Creates or refreshes admin and donor accounts from explicit environment credentials. */
+/** Creates configured admin and donor accounts only when they do not already exist. */
 class ConfiguredAccountsSeeder extends Seeder
 {
     public function run(): void
@@ -30,7 +30,7 @@ class ConfiguredAccountsSeeder extends Seeder
             throw new RuntimeException("{$prefix}_PASSWORD must contain at least 12 characters.");
         }
 
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => $email],
             [
                 'name' => $name,
