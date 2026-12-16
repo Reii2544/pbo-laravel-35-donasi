@@ -21,6 +21,13 @@ chmod 664 "$DB_FILE"
 chown -R www-data:www-data /var/www/html/database /var/www/html/storage /var/www/html/bootstrap/cache
 chmod -R 775 /var/www/html/database /var/www/html/storage /var/www/html/bootstrap/cache
 
+mkdir -p /data/campaigns
+chown -R www-data:www-data /data/campaigns
+campaign_images_dir="/var/www/html/storage/app/public/campaigns"
+if [ ! -e "$campaign_images_dir" ] && [ ! -L "$campaign_images_dir" ]; then
+    ln -s /data/campaigns "$campaign_images_dir"
+fi
+
 php artisan migrate --force
 php artisan db:seed --class=ConfiguredAccountsSeeder --force
 php artisan config:cache
