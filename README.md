@@ -250,7 +250,7 @@ Screenshot berikut diambil langsung dari halaman aplikasi live menggunakan akun 
 
 ### Video Demonstrasi
 
-Belum tersedia. Placeholder: **[Link YouTube — menyusul](#video-demonstrasi)**.
+**[Link YouTube]((https://youtu.be/gGvqVKcQ5P0?si=oy2zumxcl1cE-_L4))**.
 
 ## Lisensi
 
