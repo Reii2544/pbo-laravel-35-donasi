@@ -206,13 +206,39 @@ Buka `http://127.0.0.1:8000`. Untuk pengembangan frontend, jalankan `npm run dev
 
 ## Screenshot
 
-Hanya screenshot halaman login aktual yang tersedia di repository saat ini.
+Screenshot berikut diambil langsung dari halaman aplikasi live menggunakan akun demonstrasi admin/donatur.
 
 ### Login
 
 ![Halaman login DonasiKita](screenshots/home.png)
 
-Nama file saat ini `home.png`. Screenshot `login.png`, `register.png`, `dashboard-admin.png`, `dashboard-donatur.png`, `program-donasi.png`, `transaksi.png`, `riwayat-donasi.png`, dan `laporan.png` belum tersedia; tidak ditampilkan agar README tidak memakai gambar palsu. Halaman dashboard/transaksi/laporan membutuhkan sesi akun terkait.
+### Registrasi
+
+![Halaman registrasi donatur](screenshots/register.png)
+
+### Dashboard Admin
+
+![Dashboard admin DonasiKita](screenshots/dashboard-admin.png)
+
+### Dashboard Donatur
+
+![Dashboard donatur DonasiKita](screenshots/dashboard-donatur.png)
+
+### Program Donasi
+
+![Halaman daftar program donasi](screenshots/program-donasi.png)
+
+### Transaksi Admin
+
+![Halaman transaksi donasi admin](screenshots/transaksi.png)
+
+### Riwayat Donasi
+
+![Riwayat donasi donatur](screenshots/riwayat-donasi.png)
+
+### Laporan
+
+![Laporan penyaluran donasi](screenshots/laporan.png)
 
 ## GitHub dan Publikasi
 
